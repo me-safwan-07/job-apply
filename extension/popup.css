@@ -1,0 +1,243 @@
+/* JobPilot Extension Popup Styling - Pure Black & White Minimalist */
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 320px;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: border-box;
+}
+
+.jp-popup-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #262626;
+  padding-bottom: 10px;
+}
+
+.jp-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jp-brand-name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.jp-version-pill {
+  font-size: 10px;
+  color: #737373;
+  background: #171717;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.jp-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #a3a3a3;
+}
+
+.jp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.jp-daily-goal-box {
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jp-goal-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #d4d4d4;
+}
+
+.jp-progress-track {
+  width: 100%;
+  height: 5px;
+  background: #171717;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.jp-progress-bar {
+  height: 100%;
+  background: #ffffff;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.jp-card {
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.jp-candidate-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jp-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: #171717;
+  border: 1px solid #404040;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.jp-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.jp-role {
+  font-size: 11px;
+  color: #a3a3a3;
+}
+
+.jp-tags {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.jp-tag {
+  font-size: 10px;
+  background: #171717;
+  border: 1px solid #262626;
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: #d4d4d4;
+}
+
+.jp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.jp-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.jp-btn-primary {
+  background: #ffffff;
+  color: #000000;
+  border: none;
+}
+
+.jp-btn-primary:hover {
+  background: #e5e5e5;
+}
+
+.jp-btn-secondary {
+  background: #0a0a0a;
+  color: #ffffff;
+  border: 1px solid #262626;
+}
+
+.jp-btn-secondary:hover {
+  background: #171717;
+  border-color: #525252;
+}
+
+.jp-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: #737373;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.jp-copy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.jp-chip {
+  background: #0a0a0a;
+  border: 1px solid #262626;
+  color: #d4d4d4;
+  padding: 5px 8px;
+  font-size: 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.jp-chip:hover {
+  background: #171717;
+  color: #ffffff;
+  border-color: #525252;
+}
+
+.jp-footer {
+  border-top: 1px solid #262626;
+  padding-top: 10px;
+  text-align: center;
+}
+
+.jp-link {
+  font-size: 11px;
+  color: #a3a3a3;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.jp-link:hover {
+  color: #ffffff;
+}

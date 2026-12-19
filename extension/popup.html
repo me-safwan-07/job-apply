@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobPilot Copilot</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="jp-popup-container">
+    <!-- Header -->
+    <div class="jp-header">
+      <div class="jp-brand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        <span class="jp-brand-name">JobPilot</span>
+        <span class="jp-version-pill">v1.0</span>
+      </div>
+      <div id="jp-status-indicator" class="jp-status jp-status-connected">
+        <span class="jp-dot"></span>
+        <span id="jp-status-text">Ready</span>
+      </div>
+    </div>
+
+    <!-- Daily 100 Goal Progress -->
+    <div class="jp-daily-goal-box">
+      <div class="jp-goal-header">
+        <span>Today's Target: 100</span>
+        <span id="jp-goal-count">0 / 100</span>
+      </div>
+      <div class="jp-progress-track">
+        <div id="jp-goal-bar" class="jp-progress-bar" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Candidate Profile Card -->
+    <div class="jp-card">
+      <div class="jp-candidate-header">
+        <div class="jp-avatar">MS</div>
+        <div>
+          <div class="jp-name" id="jp-candidate-name">Muhammed Safwan</div>
+          <div class="jp-role" id="jp-candidate-role">Full Stack Developer &bull; 2.0y exp</div>
+        </div>
+      </div>
+      <div class="jp-tags">
+        <span class="jp-tag">TypeScript</span>
+        <span class="jp-tag">Next.js</span>
+        <span class="jp-tag">Go</span>
+        <span class="jp-tag">PostgreSQL</span>
+      </div>
+    </div>
+
+    <!-- Primary Actions -->
+    <div class="jp-actions">
+      <button id="jp-btn-autofill-popup" class="jp-btn jp-btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polyline>
+        </svg>
+        <span>1-Click AutoFill Form</span>
+      </button>
+
+      <button id="jp-btn-save-job-popup" class="jp-btn jp-btn-secondary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+        <span>Save Job to JobPilot</span>
+      </button>
+    </div>
+
+    <!-- Quick Copy Grid -->
+    <div class="jp-section-title">Quick Copy Field Details</div>
+    <div class="jp-copy-grid">
+      <button class="jp-chip" data-copy="email">Email</button>
+      <button class="jp-chip" data-copy="phone">Phone</button>
+      <button class="jp-chip" data-copy="linkedin">LinkedIn</button>
+      <button class="jp-chip" data-copy="github">GitHub</button>
+      <button class="jp-chip" data-copy="portfolio">Portfolio</button>
+      <button class="jp-chip" data-copy="location">Location</button>
+    </div>
+
+    <!-- Footer Links -->
+    <div class="jp-footer">
+      <a href="http://localhost:3000" target="_blank" class="jp-link">Open JobPilot Web Console &rarr;</a>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

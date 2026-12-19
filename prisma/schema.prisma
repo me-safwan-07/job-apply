@@ -1,0 +1,335 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+  ANY
+}
+
+enum ApplicationMethod {
+  AUTOMATIC
+  MANUAL
+}
+
+enum ApplicationStatus {
+  SAVED
+  ANALYZING
+  READY
+  APPLYING
+  APPLIED
+  APPLICATION_FAILED
+  MANUAL_REQUIRED
+  INTERVIEW
+  REJECTED
+  OFFER
+  WITHDRAWN
+}
+
+enum MatchRecommendation {
+  STRONG_MATCH
+  POSSIBLE_MATCH
+  WEAK_MATCH
+  NOT_ELIGIBLE
+  NEEDS_REVIEW
+}
+
+enum EmailStatus {
+  DRAFT
+  APPROVED
+  QUEUED
+  SENT
+  FAILED
+  REPLIED
+}
+
+enum ImportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum TaskStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model Resume {
+  id                  String    @id @default(uuid())
+  userId              String?   @default("candidate-master")
+
+  name                String    // E.g. "Full Stack Developer Resume"
+  fileName            String
+  fileSize            Int
+  mimeType            String
+  filePath            String?
+  rawText             String    @db.Text
+  parsedData          Json?     // Structured JSON extracted from resume
+  isDefault           Boolean   @default(false)
+  targetRoleCategory  String?   // E.g. "Full Stack", "Frontend", "Backend"
+
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  applications        Application[]
+}
+
+model Job {
+  id                    String    @id // LinkedIn Job ID e.g. "4452224060"
+  trackingId            String?
+  refId                 String?
+  link                  String    @db.Text
+  title                 String
+  companyName           String
+  companyLinkedinUrl    String?   @db.Text
+  companyLogo           String?   @db.Text
+  location              String
+  postedAt              DateTime?
+  benefits              Json?     @default("[]")
+  descriptionHtml       String    @db.Text
+  descriptionText       String    @db.Text
+  applicantsCount       String?
+  applyUrl              String?   @db.Text
+  salary                String?
+  seniorityLevel        String?
+  employmentType        String?
+  jobFunction           String?
+  industries            String?
+  inputUrl              String?   @db.Text
+  companyAddress        Json?
+  companyWebsite        String?   @db.Text
+  companySlogan         String?   @db.Text
+  companyDescription   String?   @db.Text
+  companyEmployeesCount Int?
+  jobPosterName         String?
+  jobPosterTitle        String?
+  jobPosterPhoto        String?   @db.Text
+  jobPosterProfileUrl   String?   @db.Text
+
+  // 100% exact imported original object without mutation
+  rawData               Json
+
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  analyses              JobAnalysis[]
+  matches               JobMatch[]
+  applications          Application[]
+  coldEmails            ColdEmail[]
+
+  @@index([companyName])
+  @@index([title])
+  @@index([location])
+  @@index([postedAt])
+}
+
+model JobImport {
+  id            String       @id @default(uuid())
+  userId        String?      @default("candidate-master")
+
+  filename      String
+  totalJobs     Int          @default(0)
+  importedJobs  Int          @default(0)
+  duplicateJobs Int          @default(0)
+  status        ImportStatus @default(PENDING)
+  error         String?      @db.Text
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model JobAnalysis {
+  id                    String    @id @default(uuid())
+  jobId                 String
+  job                   Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  summary               String?   @db.Text
+  requiredSkills        Json      @default("[]")
+  preferredSkills       Json      @default("[]")
+  experienceRequired    String?
+  educationRequired     String?
+  workMode              String?
+  seniority             String?
+  responsibilities      Json      @default("[]")
+  qualifications        Json      @default("[]")
+  importantRequirements Json      @default("[]")
+  concerns              Json      @default("[]")
+  sourceHash            String?
+
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([jobId])
+}
+
+model JobMatch {
+  id                  String              @id @default(uuid())
+  jobId               String
+  job                 Job                 @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId              String?             @default("candidate-master")
+
+  matchScore          Int                 @default(0)
+  skillMatch          Int                 @default(0)
+  experienceMatch     Int                 @default(0)
+  locationMatch       Int                 @default(0)
+  educationMatch      Int                 @default(0)
+  roleMatch           Int                 @default(0)
+  overallMatch        Int                 @default(0)
+  matchingSkills      Json                @default("[]")
+  missingSkills       Json                @default("[]")
+  concerns            Json                @default("[]")
+  recommendation      MatchRecommendation @default(NEEDS_REVIEW)
+  strategyNotes       String?             @db.Text
+
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  @@unique([jobId])
+}
+
+model Application {
+  id                String            @id @default(uuid())
+  jobId             String
+  job               Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId            String?           @default("candidate-master")
+  resumeId          String?
+  resume            Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  applicationMethod ApplicationMethod @default(MANUAL)
+  status            ApplicationStatus @default(SAVED)
+  appliedAt         DateTime?
+  applicationUrl    String?           @db.Text
+  confirmationUrl   String?           @db.Text
+  coverLetter       String?           @db.Text
+  notes             String?           @db.Text
+  failureReason     String?           @db.Text
+  checklist         Json?             @default("{\"resumeSelected\":false,\"resumeUploaded\":false,\"coverLetterGenerated\":false,\"questionsAnalyzed\":false,\"submitted\":false,\"confirmed\":false}")
+
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  answers           ApplicationAnswer[]
+  events            ApplicationEvent[]
+
+  @@unique([jobId])
+  @@index([status])
+}
+
+model ApplicationAnswer {
+  id            String      @id @default(uuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  question      String      @db.Text
+  answer        String      @db.Text
+  isApproved    Boolean     @default(false)
+  sourceData    String?     @db.Text
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model ApplicationEvent {
+  id            String      @id @default(uuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  eventType     String      // E.g. "STATUS_CHANGE", "AUTOMATION_ATTEMPT", "PAUSED", "SUBMITTED"
+  description   String
+  metadata      Json?
+
+  createdAt     DateTime    @default(now())
+}
+
+model ColdEmail {
+  id                String      @id @default(uuid())
+  userId            String?     @default("candidate-master")
+  jobId             String?
+  job               Job?        @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  companyName       String
+  recipientName     String?
+  recipientEmail    String?
+  recipientTitle    String?
+  subject           String
+  body              String      @db.Text
+  status            EmailStatus @default(DRAFT)
+  provider          String?     // "smtp" | "resend"
+  providerMessageId String?
+  sentAt            DateTime?
+  error             String?     @db.Text
+
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model AutomationSetting {
+  id                  String   @id @default("candidate-settings")
+  userId              String?  @default("candidate-master")
+
+  autoJobAnalysis     Boolean  @default(true)
+  autoMatching         Boolean  @default(true)
+  autoApply           Boolean  @default(false)
+  autoColdEmail       Boolean  @default(false)
+  requireApproval     Boolean  @default(true)
+  minMatchScoreToApply Int     @default(75)
+  targetRoles         Json?    @default("[]")
+  targetLocations     Json?    @default("[]")
+  excludedCompanies   Json?    @default("[]")
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model AIUsage {
+  id                String   @id @default(uuid())
+  userId            String?  @default("candidate-master")
+
+  provider          String   @default("gemini")
+  model             String
+  operation         String
+  promptTokens      Int      @default(0)
+  completionTokens  Int      @default(0)
+  totalTokens       Int      @default(0)
+  cached            Boolean  @default(false)
+
+  createdAt         DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?  @default("candidate-master")
+
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  ipAddress  String?
+
+  createdAt  DateTime @default(now())
+}
+
+model BackgroundTask {
+  id          String     @id @default(uuid())
+  taskType    String     // "IMPORT_JOBS", "BATCH_ANALYZE", "RUN_APPLICATION", "SEND_EMAIL"
+  status      TaskStatus @default(PENDING)
+  payload     Json       @default("{}")
+  progress    Int        @default(0)
+  result      Json?
+  error       String?    @db.Text
+  attempts    Int        @default(0)
+  maxAttempts Int        @default(3)
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
